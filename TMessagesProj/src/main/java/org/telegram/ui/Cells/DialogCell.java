@@ -81,6 +81,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.SecretChatHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
@@ -130,6 +131,7 @@ import org.telegram.ui.Components.TypefaceSpan;
 import org.telegram.ui.Components.URLSpanNoUnderline;
 import org.telegram.ui.Components.URLSpanNoUnderlineBold;
 import org.telegram.ui.Components.VectorAvatarThumbDrawable;
+import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Components.dialogs.DialogMediaIconsHelper;
 import org.telegram.ui.Components.spoilers.SpoilerEffect;
 import org.telegram.ui.DialogsActivity;
@@ -5782,6 +5784,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             parentFragment.performAccessibilitySwipeAction(this);
             return true;
         }
+        if (action == R.id.acc_action_voice_call || action == R.id.acc_action_video_call) {
+            if (parentFragment != null && user != null) {
+                VoIPHelper.startCall(user, action == R.id.acc_action_video_call, action == R.id.acc_action_video_call,
+                    parentFragment.getParentActivity(), null, AccountInstance.getInstance(currentAccount));
+            }
+            return true;
+        }
         return super.performAccessibilityAction(action, arguments);
     }
 
@@ -5812,6 +5821,35 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             info.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
             if (!isFolderCell() && parentFragment != null) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_chat_preview, getString(R.string.AccActionChatPreview)));
+                if (!DialogObject.isEncryptedDialog(currentDialogId) && user != null && !user.bot && !user.self) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_voice_call, getString(R.string.Call)));
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_video_call, getString(R.string.VideoCall)));
+                }
+                if (getIsPinned()) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unpin, getString(R.string.UnpinFromTop)));
+                } else {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_pin, getString(R.string.PinToTop)));
+                }
+                if (!getIsMuted()) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_mute, getString(R.string.Mute)));
+                } else {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unmute, getString(R.string.Unmute)));
+                }
+                if (isUnread()) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_read, getString(R.string.MarkAsRead)));
+                } else {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unread, getString(R.string.MarkAsUnread)));
+                }
+                if (currentDialogFolderId == 0) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_archive, getString(R.string.Archive)));
+                } else if (currentDialogFolderId == 1) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unarchive, getString(R.string.Unarchive)));
+                }
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_delete, getString(R.string.Delete)));
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_clear_history, getString(R.string.ClearHistory)));
+                if (user != null && !user.self) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_block, getString(R.string.Block)));
+                }
                 // a pinned chat is put in order by a drag alone, once one is held
                 if (parentFragment.canAccessibilityMovePinned(this, -1)) {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_reorder_up, getString(R.string.AccActionReorderUp)));

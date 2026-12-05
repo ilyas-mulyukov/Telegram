@@ -33,6 +33,19 @@
     <item name="acc_action_reorder_up" type="id"/>
     <item name="acc_action_reorder_down" type="id"/>
     <item name="acc_action_chat_preview" type="id"/>
+    <item name="acc_action_pin" type="id"/>
+    <item name="acc_action_unpin" type="id"/>
+    <item name="acc_action_mute" type="id"/>
+    <item name="acc_action_unmute" type="id"/>
+    <item name="acc_action_read" type="id"/>
+    <item name="acc_action_unread" type="id"/>
+    <item name="acc_action_archive" type="id"/>
+    <item name="acc_action_unarchive" type="id"/>
+    <item name="acc_action_delete" type="id"/>
+    <item name="acc_action_clear_history" type="id"/>
+    <item name="acc_action_block" type="id"/>
+    <item name="acc_action_voice_call" type="id"/>
+    <item name="acc_action_video_call" type="id"/>
     <item name="acc_action_open_avatar" type="id"/>
     <item name="acc_action_slide_next" type="id"/>
     <item name="acc_action_slide_previous" type="id"/>
