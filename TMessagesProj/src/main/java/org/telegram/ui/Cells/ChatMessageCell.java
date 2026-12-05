@@ -801,7 +801,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return canPerformActions();
         }
 
-        default boolean onAccessibilityAction(int action, Bundle arguments) {
+        default void onInitializeAccessibilityNodeInfo(ChatMessageCell cell, AccessibilityNodeInfo info) {
+        }
+
+        default boolean onAccessibilityAction(ChatMessageCell cell, int action, Bundle arguments) {
             return false;
         }
 
@@ -24720,7 +24723,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 && performSelectionAccessibilityAction(action)) {
             return true;
         }
-        if (delegate != null && delegate.onAccessibilityAction(action, arguments)) {
+        if (delegate != null && delegate.onAccessibilityAction(this, action, arguments)) {
             return false;
         }
         final int linkOptions = linkOptionsActionIndex(action);

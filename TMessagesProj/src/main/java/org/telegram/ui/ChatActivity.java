@@ -44168,7 +44168,76 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
-        public boolean onAccessibilityAction(int action, Bundle arguments) {
+        public void onInitializeAccessibilityNodeInfo(ChatMessageCell cell, AccessibilityNodeInfo info) {
+            final MessageObject message = cell.getMessageObject();
+            if (message == null) {
+                return;
+            }
+            final MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
+            final MessageObject primaryMessageObject = cell.getPrimaryMessageObject();
+
+            final ArrayList<Integer> options = new ArrayList<>();
+            final ArrayList<CharSequence> items = new ArrayList<>();
+            final MessageObject prevSelectedObject = selectedObject;
+            final MessageObject.GroupedMessages prevSelectedObjectGroup = selectedObjectGroup;
+            selectedObject = message;
+            selectedObjectGroup = groupedMessages;
+            fillMessageMenu(primaryMessageObject, new ArrayList<>(), items, options);
+            selectedObject = prevSelectedObject;
+            selectedObjectGroup = prevSelectedObjectGroup;
+
+            for (int i = 0; i < options.size(); i++) {
+                final int option = options.get(i);
+                final int id;
+                if (option == OPTION_REPLY) {
+                    id = R.id.acc_action_reply;
+                } else if (option == OPTION_COPY) {
+                    id = R.id.acc_action_copy;
+                } else if (option == OPTION_FORWARD) {
+                    id = R.id.acc_action_forward;
+                } else if (option == OPTION_DELETE) {
+                    id = R.id.acc_action_delete;
+                } else if (option == OPTION_PIN) {
+                    id = R.id.acc_action_pin;
+                } else if (option == OPTION_SAVE_TO_GALLERY) {
+                    id = R.id.acc_action_save_to_gallery;
+                } else {
+                    id = -1;
+                }
+                if (id == -1) {
+                    continue;
+                }
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(id, items.get(i)));
+            }
+        }
+
+        @Override
+        public boolean onAccessibilityAction(ChatMessageCell cell, int action, Bundle arguments) {
+            int option = -1;
+            if (action == R.id.acc_action_reply) {
+                option = OPTION_REPLY;
+            } else if (action == R.id.acc_action_copy) {
+                option = OPTION_COPY;
+            } else if (action == R.id.acc_action_forward) {
+                option = OPTION_FORWARD;
+            } else if (action == R.id.acc_action_delete) {
+                option = OPTION_DELETE;
+            } else if (action == R.id.acc_action_pin) {
+                option = OPTION_PIN;
+            } else if (action == R.id.acc_action_save_to_gallery) {
+                option = OPTION_SAVE_TO_GALLERY;
+            }
+            if (option != -1) {
+                final MessageObject message = cell.getMessageObject();
+                if (message == null) {
+                    return false;
+                }
+                final MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
+                selectedObject = message;
+                selectedObjectGroup = groupedMessages;
+                processSelectedOption(option);
+                return true;
+            }
             if (action == AccessibilityNodeInfo.ACTION_CLICK || action == R.id.acc_action_small_button || action == R.id.acc_action_msg_options) {
                 if (inPreviewMode && allowExpandPreviewByClick) {
                     if (parentLayout != null) {

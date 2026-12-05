@@ -46,6 +46,10 @@
     <item name="acc_action_block" type="id"/>
     <item name="acc_action_voice_call" type="id"/>
     <item name="acc_action_video_call" type="id"/>
+    <item name="acc_action_reply" type="id"/>
+    <item name="acc_action_copy" type="id"/>
+    <item name="acc_action_forward" type="id"/>
+    <item name="acc_action_save_to_gallery" type="id"/>
     <item name="acc_action_open_avatar" type="id"/>
     <item name="acc_action_slide_next" type="id"/>
     <item name="acc_action_slide_previous" type="id"/>

@@ -611,6 +611,9 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (itemInfo != null) {
                 info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(itemInfo.getRowIndex(), 1, 0, 1, false));
             }
+            if (cell.delegate != null) {
+                cell.delegate.onInitializeAccessibilityNodeInfo(cell, info);
+            }
             info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_msg_options, getString("AccActionMessageOptions", R.string.AccActionMessageOptions)));
             if (cell.hasSenderAvatarMenu()) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_sender_avatar_menu, getString(R.string.AccActionSenderOptions)));
