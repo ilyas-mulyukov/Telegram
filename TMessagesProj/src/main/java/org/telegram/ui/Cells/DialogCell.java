@@ -5791,6 +5791,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
             return true;
         }
+        if (delegate != null && delegate.onAccessibilityAction(this, action, arguments)) {
+            return true;
+        }
         return super.performAccessibilityAction(action, arguments);
     }
 
@@ -6698,6 +6701,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         void openStory(DialogCell dialogCell, Runnable onDone);
         void showChatPreview(DialogCell dialogCell);
         void openHiddenStories();
+        default boolean onAccessibilityAction(DialogCell cell, int action, Bundle arguments) {
+            return false;
+        }
     }
 
     private class DialogUpdateHelper {
