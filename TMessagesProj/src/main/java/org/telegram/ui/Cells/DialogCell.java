@@ -5823,7 +5823,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             info.addAction(AccessibilityNodeInfo.ACTION_CLICK);
             info.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
             if (!isFolderCell() && parentFragment != null) {
-                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_chat_preview, getString(R.string.AccActionChatPreview)));
+                if (isUnread()) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_read, getString(R.string.MarkAsRead)));
+                } else {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unread, getString(R.string.MarkAsUnread)));
+                }
                 if (!DialogObject.isEncryptedDialog(currentDialogId) && user != null && !user.bot && !user.self) {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_voice_call, getString(R.string.Call)));
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_video_call, getString(R.string.VideoCall)));
@@ -5837,11 +5841,6 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_mute, getString(R.string.Mute)));
                 } else {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unmute, getString(R.string.Unmute)));
-                }
-                if (isUnread()) {
-                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_read, getString(R.string.MarkAsRead)));
-                } else {
-                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unread, getString(R.string.MarkAsUnread)));
                 }
                 if (currentDialogFolderId == 0) {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_archive, getString(R.string.Archive)));
@@ -5869,6 +5868,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
             if (hasAvatarAction()) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_open_avatar, getString(avatarOpensCommunity() ? R.string.AccActionOpenCommunity : R.string.ViewStory)));
+            }
+            if (!isFolderCell() && parentFragment != null) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_chat_preview, getString(R.string.AccActionChatPreview)));
             }
         }
         if (checkBox != null && checkBox.isChecked()) {
