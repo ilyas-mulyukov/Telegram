@@ -5823,7 +5823,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             info.addAction(AccessibilityNodeInfo.ACTION_CLICK);
             info.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
             if (!isFolderCell() && parentFragment != null) {
-                if (isUnread()) {
+                final TLRPC.Dialog accessibilityDialog = MessagesController.getInstance(currentAccount).dialogs_dict.get(currentDialogId);
+                // forums keep their unread count in topics, so the cell's own state (getHasUnread) is
+                // the reliable source there; for regular dialogs both agree
+                final boolean hasUnread = getHasUnread()
+                        || accessibilityDialog != null && (accessibilityDialog.unread_count > 0 || accessibilityDialog.unread_mark);
+                if (hasUnread) {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_read, getString(R.string.MarkAsRead)));
                 } else {
                     info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_unread, getString(R.string.MarkAsUnread)));
