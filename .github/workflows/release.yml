@@ -50,6 +50,10 @@ jobs:
       - name: Build release APK
         run: ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon --stacktrace
 
+      - name: Read version code
+        id: version
+        run: echo "code=$(grep -oP 'APP_VERSION_CODE=\K[0-9]+' gradle.properties)" >> "$GITHUB_OUTPUT"
+
       - name: Prepare APK
         run: cp TMessagesProj_App/build/outputs/apk/afat/release/app.apk TG-Accessible-release.apk
 
@@ -64,3 +68,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: TG-Accessible-release.apk
+          body: |
+            ${{ github.event.head_commit.message }}
+
+            version_code: ${{ steps.version.outputs.code }}
