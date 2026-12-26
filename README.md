@@ -1,46 +1,65 @@
-## Telegram messenger for Android
+# TG Accessible
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+An unofficial, accessibility-focused fork of the [Telegram for Android](https://github.com/DrKLO/Telegram) client.
 
-## Creating your Telegram Application
+> This is **not** the official Telegram app. It is an independent fork and is not affiliated with or endorsed by Telegram.
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+## Features
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+- Screen-reader (TalkBack) friendly chat list actions, ordered so the most common one comes first:
+  - **Mark as read / unread** is the first action
+  - **Chat preview** is the last action
+- Accessibility actions for messages (reply, copy, forward, delete, pin, save to gallery)
+- Stable TalkBack focus for live call captions
 
-### API, Protocol documentation
+## Download
 
-Telegram API manuals: https://core.telegram.org/api
+Grab the latest signed APK from the [Releases](../../releases) page.
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+- Package name: `com.tgaccessible.messenger` — installs alongside other Telegram builds
+- Minimum Android: 6.0 (API 23)
 
-### Compilation Guide
+## Install
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+1. Download the APK from Releases.
+2. Open it and allow installation from unknown sources if your device asks.
+3. Sign in with your own Telegram account.
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+> Because the app is signed with its own key, updates must always be installed over a build signed with the **same** key. Uninstall other TG Accessible builds signed with a different key before installing.
 
-1. Clone the Telegram source code with its submodules:
+## Build
+
+**Requirements:** JDK 17+, Android SDK 36, Android NDK 27.2.12479018, CMake 3.22.1.
+
+1. Clone with submodules:
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
+   git clone --recursive --shallow-submodules https://github.com/ilyas-mulyukov/Telegram.git
    ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
+2. Put your own signing keystore at `TMessagesProj/config/release.keystore`.
+3. Put the signing credentials **outside** the repository, in your user-level `~/.gradle/gradle.properties`:
+   ```properties
+   RELEASE_STORE_PASSWORD=...
+   RELEASE_KEY_ALIAS=...
+   RELEASE_KEY_PASSWORD=...
+   ```
+4. Set your own `api_id` / `api_hash` in
+   `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`.
+5. Build the release APK:
    ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
+   ./gradlew :TMessagesProj_App:assembleAfatRelease
    ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+   Output: `TMessagesProj_App/build/outputs/apk/afat/release/app.apk`
 
-### Localization
+## Release automation
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+Pushing a tag like `vX.Y.Z` triggers `.github/workflows/release.yml`, which builds the release APK on GitHub Actions and attaches it to the GitHub Release. The signing keystore and its passwords are read from repository **Actions secrets** (`KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`).
+
+## Security notes
+
+`api_id` / `api_hash` are compiled into the app and the source — as with any open-source Telegram client, they are effectively public. The signing keystore, however, must be kept private.
+
+## Credits & license
+
+Based on Telegram for Android by Telegram FOSS / Nikolai Kudashov. Licensed under [GNU GPL v2](LICENSE) or later.
+
+API manuals: https://core.telegram.org/api
