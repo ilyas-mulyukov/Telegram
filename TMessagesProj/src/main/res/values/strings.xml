@@ -5017,6 +5017,9 @@
     <string name="AccDescrRoundVideo">Video message</string>
     <string name="AccDescrStoryPinned">Pinned</string>
     <string name="AccDescrGoBack">Go back</string>
+    <string name="AccessibilitySettings">Accessibility</string>
+    <string name="ShowChatType">Show chat type</string>
+    <string name="ShowChatTypeInfo">Read out whether a chat is a group, channel or bot before its name.</string>
     <string name="AccDescrOpenMenu">Open navigation menu</string>
     <string name="AccDescrOpenMenu2">Open menu</string>
     <string name="AccDescrCloseMenu">Close menu</string>

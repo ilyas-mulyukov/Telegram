@@ -60,6 +60,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
+import org.telegram.messenger.AccessibilityConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
@@ -5962,7 +5963,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 } else if (UserObject.isAnonymous(user)) {
                     sb.append(getString(R.string.AnonymousForward));
                 } else {
-                    if (user.bot) {
+                    if (user.bot && AccessibilityConfig.isShowChatType()) {
                         sb.append(getString(R.string.Bot));
                         sb.append(". ");
                     }
@@ -5974,12 +5975,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
                 sb.append(". ");
             } else if (chat != null) {
-                if (chat.broadcast) {
-                    sb.append(getString(R.string.AccDescrChannel));
-                } else {
-                    sb.append(getString(R.string.AccDescrGroup));
+                if (AccessibilityConfig.isShowChatType()) {
+                    if (chat.broadcast) {
+                        sb.append(getString(R.string.AccDescrChannel));
+                    } else {
+                        sb.append(getString(R.string.AccDescrGroup));
+                    }
+                    sb.append(". ");
                 }
-                sb.append(". ");
                 sb.append(chat.title);
                 sb.append(". ");
             }
