@@ -1,65 +1,83 @@
 # TG Accessible
 
-An unofficial, accessibility-focused fork of the [Telegram for Android](https://github.com/DrKLO/Telegram) client.
+Неофициальный форк клиента **Telegram для Android**, основанный на форке **CodeLighthouse** (базовая версия — Telegram 13.4.3). Основной упор — на удобство работы со скринридером (**TalkBack**).
 
-> This is **not** the official Telegram app. It is an independent fork and is not affiliated with or endorsed by Telegram.
+> Это **не** официальное приложение Telegram. Проект не связан с Telegram и не поддерживается ими.
 
-## Features
+## Что сделано в форке
 
-- Screen-reader (TalkBack) friendly chat list actions, ordered so the most common one comes first:
-  - **Mark as read / unread** is the first action
-  - **Chat preview** is the last action
-- Accessibility actions for messages (reply, copy, forward, delete, pin, save to gallery)
-- Stable TalkBack focus for live call captions
+### Список чатов
+- Добавлены доступные действия прямо в списке чатов: пометить как прочитанное/непрочитанное, закрепить/открепить, включить/выключить уведомления, архивировать/разархивировать, удалить, очистить историю, заблокировать, позвонить и видеозвонок.
+- Порядок действий изменён: «Пометить как прочитанное/непрочитанное» — первым, «Предпросмотр чата» — последним.
+- Исправлено определение прочитанности: действие показывается верно в обычных чатах, в форумах (непрочитанное хранится в темах) и в замьюченных чатах.
 
-## Download
+### Сообщения
+- Доступные действия сообщения: ответить, копировать, переслать, удалить, закрепить, сохранить в галерею.
+- Ответ читается одним элементом: сначала ответное сообщение, затем слово «Ответ», затем процитированное сообщение с автором. Отдельного перехода (свайпа) по цитате больше нет.
+- Добавлено действие «Перейти к сообщению» — быстрый переход к процитированному сообщению.
+- Расшифровка голосового сообщения вынесена в действие на самом сообщении («Показать/скрыть расшифровку») вместо отдельного элемента.
 
-Grab the latest signed APK from the [Releases](../../releases) page.
+### Обновления
+- Встроенные обновления прямо из GitHub Releases: приложение само проверяет новые версии и предлагает обновиться.
+- Во время загрузки показывается панель прогресса, доступная TalkBack.
 
-- Package name: `com.tgaccessible.messenger` — installs alongside other Telegram builds
-- Minimum Android: 6.0 (API 23)
+### Прочее
+- Имя приложения — **TG Accessible**.
+- Пакет — **com.tgaccessible.messenger**: ставится рядом с другими клиентами Telegram, не конфликтует.
+- Собственные `api_id`/`api_hash`.
 
-## Install
+## Скачать
 
-1. Download the APK from Releases.
-2. Open it and allow installation from unknown sources if your device asks.
-3. Sign in with your own Telegram account.
+Актуальный подписанный APK — на странице [Releases](../../releases).
 
-> Because the app is signed with its own key, updates must always be installed over a build signed with the **same** key. Uninstall other TG Accessible builds signed with a different key before installing.
+- Пакет: `com.tgaccessible.messenger`
+- Минимальная версия Android: 6.0 (API 23)
 
-## Build
+## Установка
 
-**Requirements:** JDK 17+, Android SDK 36, Android NDK 27.2.12479018, CMake 3.22.1.
+1. Скачайте APK со страницы Releases.
+2. Откройте файл и разрешите установку из неизвестных источников, если система попросит.
+3. Войдите своим аккаунтом Telegram.
 
-1. Clone with submodules:
+> Приложение подписано собственным ключом, поэтому обновления всегда должны устанавливаться поверх сборки, подписанной **тем же** ключом. Если стоит сборка, подписанная другим ключом, её нужно удалить перед установкой.
+
+## Обновления
+
+Приложение проверяет новые релизы на GitHub и предлагает обновиться. Нажмите «Обновить» — внизу появится панель с процентом загрузки, по завершении она превратится в кнопку установки. Обновление ставится поверх, данные и сессия сохраняются.
+
+## Сборка
+
+**Требуется:** JDK 17+, Android SDK 36, Android NDK 27.2.12479018, CMake 3.22.1.
+
+1. Клонируйте с подмодулями:
    ```bash
    git clone --recursive --shallow-submodules https://github.com/ilyas-mulyukov/Telegram.git
    ```
-2. Put your own signing keystore at `TMessagesProj/config/release.keystore`.
-3. Put the signing credentials **outside** the repository, in your user-level `~/.gradle/gradle.properties`:
+2. Положите свой ключ подписи в `TMessagesProj/config/release.keystore`.
+3. Пароли подписи держите **вне** репозитория — в пользовательском `~/.gradle/gradle.properties`:
    ```properties
    RELEASE_STORE_PASSWORD=...
    RELEASE_KEY_ALIAS=...
    RELEASE_KEY_PASSWORD=...
    ```
-4. Set your own `api_id` / `api_hash` in
+4. Укажите свои `api_id` / `api_hash` в
    `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`.
-5. Build the release APK:
+5. Соберите релизный APK:
    ```bash
    ./gradlew :TMessagesProj_App:assembleAfatRelease
    ```
-   Output: `TMessagesProj_App/build/outputs/apk/afat/release/app.apk`
+   Готовый файл: `TMessagesProj_App/build/outputs/apk/afat/release/app.apk`
 
-## Release automation
+## Автоматизация релизов
 
-Pushing a tag like `vX.Y.Z` triggers `.github/workflows/release.yml`, which builds the release APK on GitHub Actions and attaches it to the GitHub Release. The signing keystore and its passwords are read from repository **Actions secrets** (`KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`).
+Пуш тега вида `vX.Y.Z` запускает `.github/workflows/release.yml`: APK собирается в GitHub Actions и прикрепляется к релизу. Ключ подписи и пароли берутся из **Actions secrets** (`KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`).
 
-## Security notes
+## Примечания по безопасности
 
-`api_id` / `api_hash` are compiled into the app and the source — as with any open-source Telegram client, they are effectively public. The signing keystore, however, must be kept private.
+`api_id` / `api_hash` встроены в приложение и исходники — как и в любом открытом клиенте Telegram, они фактически публичны. Ключ подписи (keystore) в публичный репозиторий не выкладывается.
 
-## Credits & license
+## Лицензия
 
-Based on Telegram for Android by Telegram FOSS / Nikolai Kudashov. Licensed under [GNU GPL v2](LICENSE) or later.
+На базе Telegram для Android (Telegram FOSS / Nikolai Kudashov). Лицензия — [GNU GPL v2](LICENSE) или более поздняя.
 
-API manuals: https://core.telegram.org/api
+Документация API: https://core.telegram.org/api
