@@ -28,6 +28,7 @@
     <item name="acc_action_download" type="id"/>
     <item name="acc_action_msg_options" type="id"/>
     <item name="acc_action_go_to_quote" type="id"/>
+    <item name="acc_action_transcribe" type="id"/>
     <item name="acc_action_sender_avatar_menu" type="id"/>
     <item name="acc_action_media" type="id"/>
     <item name="acc_action_open_photo" type="id"/>

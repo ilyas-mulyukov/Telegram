@@ -641,6 +641,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         || cell.currentMessageObject.messageOwner != null && cell.currentMessageObject.messageOwner.reply_to != null && cell.currentMessageObject.messageOwner.reply_to.reply_from != null)) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_go_to_quote, getString(R.string.AccDescrGoToMessage)));
             }
+            if (cell.useTranscribeButton && cell.transcribeButton != null) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_transcribe,
+                    getString(cell.currentMessageObject.isVoiceTranscriptionOpen() ? R.string.AccActionCloseTranscription : R.string.AccActionOpenTranscription)));
+            }
             if (cell.hasSenderAvatarMenu()) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_sender_avatar_menu, getString(R.string.AccActionSenderOptions)));
             }
@@ -688,10 +692,6 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
 
             cell.reportedVirtualViewIds.clear();
 
-            if (cell.useTranscribeButton && cell.transcribeButton != null) {
-                info.addChild(cell, TRANSCRIBE);
-                cell.reportedVirtualViewIds.add(TRANSCRIBE);
-            }
 
             int i;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
@@ -1447,6 +1447,12 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (action == R.id.acc_action_go_to_quote) {
                 if (cell.delegate != null && cell.currentMessageObject != null) {
                     cell.delegate.didPressReplyMessage(cell, cell.currentMessageObject.getReplyMsgId(), 0, 0, false);
+                }
+                return true;
+            }
+            if (action == R.id.acc_action_transcribe) {
+                if (cell.transcribeButton != null) {
+                    cell.transcribeButton.onTap();
                 }
                 return true;
             }
