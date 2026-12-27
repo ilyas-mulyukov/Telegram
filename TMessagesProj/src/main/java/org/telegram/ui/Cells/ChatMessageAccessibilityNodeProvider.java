@@ -184,6 +184,20 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         }
                     }
                 }
+                // the message being answered is read as part of the answer, one after the other,
+                // rather than as a stop of its own
+                if (cell.replyNameLayout != null && !cell.replyPanelIsForward) {
+                    final CharSequence replyName = cell.replyNameLayout.getText();
+                    final CharSequence replyText = cell.replyTextLayout != null ? cell.replyTextLayout.getText() : null;
+                    sb.append(getString(R.string.Reply));
+                    if (!TextUtils.isEmpty(replyName)) {
+                        sb.append(", ").append(replyName);
+                    }
+                    if (!TextUtils.isEmpty(replyText)) {
+                        sb.append(", ").append(replyText);
+                    }
+                    sb.append('\n');
+                }
                 if (cell.documentAttach != null && cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_DOCUMENT) {
                     String fileName = FileLoader.getAttachFileName(cell.documentAttach);
                     if (fileName.indexOf('.') != -1) {
@@ -615,6 +629,13 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 cell.delegate.onInitializeAccessibilityNodeInfo(cell, info);
             }
             info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_msg_options, getString("AccActionMessageOptions", R.string.AccActionMessageOptions)));
+            if (cell.currentMessageObject != null && !cell.replyPanelIsForward
+                    && (cell.currentMessageObject.hasValidReplyMessageObject()
+                        || cell.currentMessageObject.isReplyToStory()
+                        || cell.hasReplyQuote
+                        || cell.currentMessageObject.messageOwner != null && cell.currentMessageObject.messageOwner.reply_to != null && cell.currentMessageObject.messageOwner.reply_to.reply_from != null)) {
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_go_to_quote, getString(R.string.AccDescrGoToMessage)));
+            }
             if (cell.hasSenderAvatarMenu()) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_sender_avatar_menu, getString(R.string.AccActionSenderOptions)));
             }
@@ -767,7 +788,10 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 info.addChild(cell, SHARE);
                 cell.reportedVirtualViewIds.add(SHARE);
             }
-            if (cell.replyNameLayout != null) {
+            // a reply is read together with the message that answers it (see the reply text and
+            // the "go to quoted message" action on the message itself); only the forward panel
+            // stays a stop of its own
+            if (cell.replyNameLayout != null && cell.replyPanelIsForward) {
                 info.addChild(cell, REPLY);
                 cell.reportedVirtualViewIds.add(REPLY);
             }
@@ -1415,6 +1439,12 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             return false;
         }
         if (virtualViewId == HOST_VIEW_ID) {
+            if (action == R.id.acc_action_go_to_quote) {
+                if (cell.delegate != null && cell.currentMessageObject != null) {
+                    cell.delegate.didPressReplyMessage(cell, cell.currentMessageObject.getReplyMsgId(), 0, 0, false);
+                }
+                return true;
+            }
             cell.performAccessibilityAction(action, arguments);
         } else {
             if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
