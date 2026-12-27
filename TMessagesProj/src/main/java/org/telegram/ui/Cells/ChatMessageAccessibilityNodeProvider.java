@@ -152,27 +152,6 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                     sb.append(getString(R.string.PinnedMessage));
                     sb.append(", ");
                 }
-                // a reply is read as one element: first the message that was answered, with its
-                // author and its text, then the word "Reply", then the answer with its own author
-                if (cell.replyNameLayout != null && !cell.replyPanelIsForward) {
-                    final MessageObject quotedObject = cell.currentMessageObject != null ? cell.currentMessageObject.replyMessageObject : null;
-                    final CharSequence quotedName = cell.replyNameLayout.getText();
-                    final CharSequence quotedText = quotedObject != null && !TextUtils.isEmpty(quotedObject.messageText)
-                        ? quotedObject.messageText
-                        : (cell.replyTextLayout != null ? cell.replyTextLayout.getText() : null);
-                    if (!TextUtils.isEmpty(quotedName)) {
-                        sb.append(quotedName);
-                        if (!TextUtils.isEmpty(quotedText)) {
-                            sb.append(", ");
-                        }
-                    }
-                    if (!TextUtils.isEmpty(quotedText)) {
-                        sb.append(quotedText);
-                    }
-                    sb.append('\n');
-                    sb.append(getString(R.string.Reply));
-                    sb.append('\n');
-                }
                 if (cell.isNeedAccessibilityAuthorName()) {
                     sb.append(cell.getAuthorName());
                     if (cell.currentUser != null) {
@@ -563,6 +542,25 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         sb.append(getString(R.string.LinkPreview));
                         sb.append(", ");
                         sb.append(preview);
+                    }
+                }
+                // the answer is read first, then the word "Reply", then the message that was
+                // answered, with its author, so the whole thing is one element
+                if (cell.replyNameLayout != null && !cell.replyPanelIsForward) {
+                    final MessageObject quotedObject = cell.currentMessageObject != null ? cell.currentMessageObject.replyMessageObject : null;
+                    final CharSequence quotedName = cell.replyNameLayout.getText();
+                    final CharSequence quotedText = quotedObject != null && !TextUtils.isEmpty(quotedObject.messageText)
+                        ? quotedObject.messageText
+                        : (cell.replyTextLayout != null ? cell.replyTextLayout.getText() : null);
+                    if (!TextUtils.isEmpty(quotedName) || !TextUtils.isEmpty(quotedText)) {
+                        sb.append('\n');
+                        sb.append(getString(R.string.Reply));
+                        if (!TextUtils.isEmpty(quotedName)) {
+                            sb.append(", ").append(quotedName);
+                        }
+                        if (!TextUtils.isEmpty(quotedText)) {
+                            sb.append(", ").append(quotedText);
+                        }
                     }
                 }
                 cell.accessibilityText = sb;
