@@ -1,9 +1,13 @@
 package org.telegram.messenger;
 
+import android.app.Activity;
 import android.content.Context;
+import android.view.ViewGroup;
 
 import org.telegram.messenger.regular.BuildConfig;
 import org.telegram.ui.Components.CustomUpdateAppAlertDialog;
+import org.telegram.ui.Components.CustomUpdateLayout;
+import org.telegram.ui.IUpdateLayout;
 
 import java.io.File;
 
@@ -81,5 +85,13 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
             FileLog.e(e);
         }
         return true;
+    }
+
+    @Override
+    public IUpdateLayout takeUpdateLayout(Activity activity, ViewGroup sideMenuContainer) {
+        if (isCustomUpdate()) {
+            return new CustomUpdateLayout(activity, sideMenuContainer);
+        }
+        return null;
     }
 }
