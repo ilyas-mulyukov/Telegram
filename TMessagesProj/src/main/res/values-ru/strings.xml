@@ -3,7 +3,7 @@
     <string name="AppName">TG Accessible</string>
     <string name="AppNameBeta">TG Accessible Beta</string>
     <string name="LanguageName">Русский</string>
-    <string name="AccessibilitySettings">Доступность</string>
+    <string name="AccessibilitySettings">Accessibility</string>
     <string name="ShowChatType">Показывать тип чата</string>
     <string name="ShowChatTypeInfo">Озвучивать тип чата (группа, канал, бот) перед именем.</string>
     <string name="English">Английский</string>
