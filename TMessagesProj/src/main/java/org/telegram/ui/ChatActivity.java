@@ -44201,6 +44201,10 @@ public class ChatActivity extends BaseFragment implements
                     id = R.id.acc_action_pin;
                 } else if (option == OPTION_SAVE_TO_GALLERY) {
                     id = R.id.acc_action_save_to_gallery;
+                } else if (option == OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC) {
+                    // the menu names this one after the file: "Save to music" for a music file,
+                    // "Save to downloads" for anything else, and that text is used here as well
+                    id = R.id.acc_action_save_to_downloads;
                 } else {
                     id = -1;
                 }
@@ -44226,6 +44230,8 @@ public class ChatActivity extends BaseFragment implements
                 option = OPTION_PIN;
             } else if (action == R.id.acc_action_save_to_gallery) {
                 option = OPTION_SAVE_TO_GALLERY;
+            } else if (action == R.id.acc_action_save_to_downloads) {
+                option = OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC;
             }
             if (option != -1) {
                 final MessageObject message = cell.getMessageObject();

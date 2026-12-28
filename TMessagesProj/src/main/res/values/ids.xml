@@ -52,6 +52,7 @@
     <item name="acc_action_copy" type="id"/>
     <item name="acc_action_forward" type="id"/>
     <item name="acc_action_save_to_gallery" type="id"/>
+    <item name="acc_action_save_to_downloads" type="id"/>
     <item name="acc_action_open_avatar" type="id"/>
     <item name="acc_action_slide_next" type="id"/>
     <item name="acc_action_slide_previous" type="id"/>
