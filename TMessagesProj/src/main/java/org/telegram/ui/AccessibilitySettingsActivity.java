@@ -19,6 +19,7 @@ public class AccessibilitySettingsActivity extends UniversalFragment {
 
     private static final int ID_SHOW_CHAT_TYPE = 1;
     private static final int ID_SHOW_PINNED_CHATS = 2;
+    private static final int ID_SHOW_MUTED_CHATS = 3;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -54,6 +55,7 @@ public class AccessibilitySettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.AccessibilitySettings)));
         items.add(UItem.asCheck(ID_SHOW_CHAT_TYPE, getString(R.string.ShowChatType)).setChecked(AccessibilityConfig.isShowChatType()));
         items.add(UItem.asCheck(ID_SHOW_PINNED_CHATS, getString(R.string.ShowPinnedChats)).setChecked(AccessibilityConfig.isShowPinnedChats()));
+        items.add(UItem.asCheck(ID_SHOW_MUTED_CHATS, getString(R.string.ShowMutedChats)).setChecked(AccessibilityConfig.isShowMutedChats()));
         items.add(UItem.asShadow(getString(R.string.ShowChatTypeInfo)));
     }
 
@@ -64,6 +66,9 @@ public class AccessibilitySettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == ID_SHOW_PINNED_CHATS) {
             AccessibilityConfig.toggleShowPinnedChats();
+            listView.adapter.update(true);
+        } else if (item.id == ID_SHOW_MUTED_CHATS) {
+            AccessibilityConfig.toggleShowMutedChats();
             listView.adapter.update(true);
         }
     }

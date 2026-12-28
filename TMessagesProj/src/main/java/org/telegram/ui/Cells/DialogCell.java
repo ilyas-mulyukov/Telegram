@@ -6018,13 +6018,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             sb.append(getString(R.string.AccDescrChatHiddenInCommunity));
             sb.append(". ");
         }
-        if (dialogMuted) {
-            sb.append(getString(R.string.AccDescrNotificationsMuted));
-            sb.append(". ");
-        } else if (drawUnmute) {
-            // a topic left with its sound on inside a chat that is silent draws a mark of its own
-            sb.append(getString(R.string.AccDescrNotificationsUnmuted));
-            sb.append(". ");
+        if (AccessibilityConfig.isShowMutedChats()) {
+            if (dialogMuted) {
+                sb.append(getString(R.string.AccDescrNotificationsMuted));
+                sb.append(". ");
+            } else if (drawUnmute) {
+                // a topic left with its sound on inside a chat that is silent draws a mark of its own
+                sb.append(getString(R.string.AccDescrNotificationsUnmuted));
+                sb.append(". ");
+            }
         }
         if (isOnline()) {
             sb.append(getString(R.string.AccDescrUserOnline));

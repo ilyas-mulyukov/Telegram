@@ -16,6 +16,8 @@ public class AccessibilityConfig {
     public static boolean showChatType = false;
     // whether a pinned chat says so in the chat list
     public static boolean showPinnedChats = true;
+    // whether a chat without notifications says so in the chat list
+    public static boolean showMutedChats = true;
 
     public static void loadConfig() {
         synchronized (sync) {
@@ -25,6 +27,7 @@ public class AccessibilityConfig {
             final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("accessibilityconfig", Activity.MODE_PRIVATE);
             showChatType = preferences.getBoolean("showChatType", false);
             showPinnedChats = preferences.getBoolean("showPinnedChats", true);
+            showMutedChats = preferences.getBoolean("showMutedChats", true);
             configLoaded = true;
         }
     }
@@ -59,5 +62,21 @@ public class AccessibilityConfig {
 
     public static void toggleShowPinnedChats() {
         setShowPinnedChats(!isShowPinnedChats());
+    }
+
+    public static boolean isShowMutedChats() {
+        loadConfig();
+        return showMutedChats;
+    }
+
+    public static void setShowMutedChats(boolean value) {
+        loadConfig();
+        showMutedChats = value;
+        ApplicationLoader.applicationContext.getSharedPreferences("accessibilityconfig", Activity.MODE_PRIVATE)
+            .edit().putBoolean("showMutedChats", value).apply();
+    }
+
+    public static void toggleShowMutedChats() {
+        setShowMutedChats(!isShowMutedChats());
     }
 }
