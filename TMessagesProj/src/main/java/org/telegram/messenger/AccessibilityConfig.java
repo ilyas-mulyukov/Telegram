@@ -14,6 +14,8 @@ public class AccessibilityConfig {
 
     // whether the kind of a chat (group, channel, bot) is read out before its name in the chat list
     public static boolean showChatType = false;
+    // whether a pinned chat says so in the chat list
+    public static boolean showPinnedChats = true;
 
     public static void loadConfig() {
         synchronized (sync) {
@@ -22,6 +24,7 @@ public class AccessibilityConfig {
             }
             final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("accessibilityconfig", Activity.MODE_PRIVATE);
             showChatType = preferences.getBoolean("showChatType", false);
+            showPinnedChats = preferences.getBoolean("showPinnedChats", true);
             configLoaded = true;
         }
     }
@@ -40,5 +43,21 @@ public class AccessibilityConfig {
 
     public static void toggleShowChatType() {
         setShowChatType(!isShowChatType());
+    }
+
+    public static boolean isShowPinnedChats() {
+        loadConfig();
+        return showPinnedChats;
+    }
+
+    public static void setShowPinnedChats(boolean value) {
+        loadConfig();
+        showPinnedChats = value;
+        ApplicationLoader.applicationContext.getSharedPreferences("accessibilityconfig", Activity.MODE_PRIVATE)
+            .edit().putBoolean("showPinnedChats", value).apply();
+    }
+
+    public static void toggleShowPinnedChats() {
+        setShowPinnedChats(!isShowPinnedChats());
     }
 }

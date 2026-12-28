@@ -6046,7 +6046,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             sb.append(LocaleController.formatString(R.string.AutoDeleteAfter, LocaleController.formatTTLString(ttlPeriod)));
             sb.append(". ");
         }
-        if (getIsPinned()) {
+        if (getIsPinned() && AccessibilityConfig.isShowPinnedChats()) {
             sb.append(getString(R.string.AccDescrChatPinned));
             sb.append(". ");
         }

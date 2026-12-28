@@ -18,6 +18,7 @@ import java.util.ArrayList;
 public class AccessibilitySettingsActivity extends UniversalFragment {
 
     private static final int ID_SHOW_CHAT_TYPE = 1;
+    private static final int ID_SHOW_PINNED_CHATS = 2;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -52,6 +53,7 @@ public class AccessibilitySettingsActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.AccessibilitySettings)));
         items.add(UItem.asCheck(ID_SHOW_CHAT_TYPE, getString(R.string.ShowChatType)).setChecked(AccessibilityConfig.isShowChatType()));
+        items.add(UItem.asCheck(ID_SHOW_PINNED_CHATS, getString(R.string.ShowPinnedChats)).setChecked(AccessibilityConfig.isShowPinnedChats()));
         items.add(UItem.asShadow(getString(R.string.ShowChatTypeInfo)));
     }
 
@@ -59,6 +61,9 @@ public class AccessibilitySettingsActivity extends UniversalFragment {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_SHOW_CHAT_TYPE) {
             AccessibilityConfig.toggleShowChatType();
+            listView.adapter.update(true);
+        } else if (item.id == ID_SHOW_PINNED_CHATS) {
+            AccessibilityConfig.toggleShowPinnedChats();
             listView.adapter.update(true);
         }
     }
