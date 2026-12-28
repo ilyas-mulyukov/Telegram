@@ -645,6 +645,11 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_transcribe,
                     getString(cell.currentMessageObject.isVoiceTranscriptionOpen() ? R.string.AccActionCloseTranscription : R.string.AccActionOpenTranscription)));
             }
+            if (cell.drawSideButton == 1 || cell.drawSideButton == 2) {
+                // the button drawn beside a post shares it, or opens the chat it was shared into
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_share,
+                    getString(cell.isOpenChatByShare(cell.currentMessageObject) ? R.string.AccDescrOpenChat : R.string.ShareFile)));
+            }
             if (cell.hasSenderAvatarMenu()) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_sender_avatar_menu, getString(R.string.AccActionSenderOptions)));
             }
@@ -789,10 +794,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                 info.addChild(cell, COMMENT);
                 cell.reportedVirtualViewIds.add(COMMENT);
             }
-            if (cell.drawSideButton == 1 || cell.drawSideButton == 2) {
-                info.addChild(cell, SHARE);
-                cell.reportedVirtualViewIds.add(SHARE);
-            }
+
             // a reply is read together with the message that answers it (see the reply text and
             // the "go to quoted message" action on the message itself); only the forward panel
             // stays a stop of its own
@@ -1453,6 +1455,12 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (action == R.id.acc_action_transcribe) {
                 if (cell.transcribeButton != null) {
                     cell.transcribeButton.onTap();
+                }
+                return true;
+            }
+            if (action == R.id.acc_action_share) {
+                if (cell.delegate != null) {
+                    cell.delegate.didPressSideButton(cell);
                 }
                 return true;
             }
