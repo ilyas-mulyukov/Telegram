@@ -200,7 +200,7 @@ public class TranslateController extends BaseController {
 
     public boolean isDialogTranslatable(long dialogId) {
         return (
-            translatableDialogs.contains(dialogId) &&
+            (translatableDialogs.contains(dialogId) || isFreeTranslationAvailable()) &&
             isFeatureAvailable(dialogId) &&
             !DialogObject.isEncryptedDialog(dialogId) &&
             getUserConfig().getClientUserId() != dialogId
@@ -271,6 +271,14 @@ public class TranslateController extends BaseController {
     }
 
     public String getDialogTranslateTo(long dialogId) {
+        if (isFreeTranslationAvailable()) {
+            final String configured = TranslateConfig.getTargetLanguage();
+            String lang = "app".equals(configured) ? currentLanguage() : configured;
+            if ("nb".equals(lang)) {
+                lang = "no";
+            }
+            return lang;
+        }
         String lang = translateDialogLanguage.get(dialogId);
         if (lang == null) {
             lang = TranslateAlert2.getToLanguage();

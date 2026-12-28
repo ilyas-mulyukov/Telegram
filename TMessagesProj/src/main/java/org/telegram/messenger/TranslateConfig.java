@@ -28,6 +28,8 @@ public class TranslateConfig {
     };
 
     public static String provider = PROVIDER_GOOGLE;
+    public static String targetLanguage = "app";
+    public static String sourceLanguage = "auto";
 
     public static void loadConfig() {
         synchronized (sync) {
@@ -36,6 +38,8 @@ public class TranslateConfig {
             }
             final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("translateconfig", Activity.MODE_PRIVATE);
             provider = preferences.getString("provider", PROVIDER_GOOGLE);
+            targetLanguage = preferences.getString("targetLanguage", "app");
+            sourceLanguage = preferences.getString("sourceLanguage", "auto");
             configLoaded = true;
         }
     }
@@ -50,6 +54,30 @@ public class TranslateConfig {
         provider = value;
         ApplicationLoader.applicationContext.getSharedPreferences("translateconfig", Activity.MODE_PRIVATE)
             .edit().putString("provider", value).apply();
+    }
+
+    public static String getTargetLanguage() {
+        loadConfig();
+        return targetLanguage;
+    }
+
+    public static void setTargetLanguage(String value) {
+        loadConfig();
+        targetLanguage = value;
+        ApplicationLoader.applicationContext.getSharedPreferences("translateconfig", Activity.MODE_PRIVATE)
+            .edit().putString("targetLanguage", value).apply();
+    }
+
+    public static String getSourceLanguage() {
+        loadConfig();
+        return sourceLanguage;
+    }
+
+    public static void setSourceLanguage(String value) {
+        loadConfig();
+        sourceLanguage = value;
+        ApplicationLoader.applicationContext.getSharedPreferences("translateconfig", Activity.MODE_PRIVATE)
+            .edit().putString("sourceLanguage", value).apply();
     }
 
     public static CharSequence getProviderName(String key) {

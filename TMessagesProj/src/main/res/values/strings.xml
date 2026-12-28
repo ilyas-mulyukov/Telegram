@@ -5024,6 +5024,10 @@
     <string name="TranslatorSettings">Translator</string>
     <string name="TranslationProvider">Translation provider</string>
     <string name="TranslationProviderInfo">Telegram Premium translates through Telegram. Without Premium, messages are translated through the provider chosen here, free of charge.</string>
+    <string name="TranslationTarget">Target language</string>
+    <string name="TranslationSource">Source language</string>
+    <string name="TranslatorTargetApp">App language</string>
+    <string name="TranslatorSourceAuto">Auto</string>
     <string name="AccDescrOpenMenu">Open navigation menu</string>
     <string name="AccDescrOpenMenu2">Open menu</string>
     <string name="AccDescrCloseMenu">Close menu</string>

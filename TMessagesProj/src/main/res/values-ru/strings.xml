@@ -10,6 +10,10 @@
     <string name="TranslatorSettings">Переводчик</string>
     <string name="TranslationProvider">Провайдер перевода</string>
     <string name="TranslationProviderInfo">С Telegram Premium перевод идёт через Telegram. Без Premium сообщения переводятся через выбранный здесь бесплатный сервис.</string>
+    <string name="TranslationTarget">Язык перевода</string>
+    <string name="TranslationSource">Язык оригинала</string>
+    <string name="TranslatorTargetApp">Язык приложения</string>
+    <string name="TranslatorSourceAuto">Авто</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>
     <string name="LanguageCode">ru</string>

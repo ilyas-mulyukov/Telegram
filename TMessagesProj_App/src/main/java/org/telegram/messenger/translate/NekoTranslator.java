@@ -63,11 +63,21 @@ public class NekoTranslator implements FreeTranslator {
     }
 
     @Override
+    public java.util.List<String> getLanguages() {
+        ensureConfigured();
+        return new java.util.ArrayList<>(provider(TranslateConfig.getProvider()).getTargetLanguages());
+    }
+
+    @Override
     public TLRPC.TL_textWithEntities translate(TLRPC.TL_textWithEntities source, String toLanguage) throws Exception {
         ensureConfigured();
         final BaseTranslator translator = provider(TranslateConfig.getProvider());
+        String fromLanguage = TranslateConfig.getSourceLanguage();
+        if ("auto".equals(fromLanguage)) {
+            fromLanguage = null;
+        }
         final String html = TranslationEntities.encode(source, TranslationEntities.Format.ID);
-        final Result result = translator.translateSync(html, null, toLanguage);
+        final Result result = translator.translateSync(html, fromLanguage, toLanguage);
         return TranslationEntities.decode(source, result.getTranslation(), TranslationEntities.Format.ID);
     }
 }
