@@ -12095,7 +12095,12 @@ public class ChatActivity extends BaseFragment implements
         if (translateItem == null) {
             return;
         }
-        translateItem.setVisibility(getMessagesController().getTranslateController().isTranslateDialogHidden(getDialogId()) && getMessagesController().getTranslateController().isDialogTranslatable(getDialogId()) ? View.VISIBLE : View.GONE);
+        final TranslateController translateController = getMessagesController().getTranslateController();
+        // Premium shows it when a chat can be translated; without Premium the free translator makes
+        // every translatable chat show it too, so the translate toggle is reachable there as well
+        final boolean show = translateController.isDialogTranslatable(getDialogId())
+            && (translateController.isTranslateDialogHidden(getDialogId()) || translateController.isFreeTranslationAvailable());
+        translateItem.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private Animator infoTopViewAnimator;

@@ -92,7 +92,7 @@ public class TranslateController extends BaseController {
         AndroidUtilities.runOnUIThread(this::loadTranslatingDialogsCached, 150);
     }
 
-    private boolean isFreeTranslationAvailable() {
+    public boolean isFreeTranslationAvailable() {
         return !UserConfig.getInstance(currentAccount).isPremium() && FreeTranslatorRegistry.isAvailable();
     }
 
