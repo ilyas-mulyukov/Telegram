@@ -63,7 +63,10 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.RichMessageLayout;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.TranslateController;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.translate.FreeTranslator;
+import org.telegram.messenger.translate.FreeTranslatorRegistry;
 import org.telegram.messenger.XiaomiUtilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -400,6 +403,42 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                     headerView.toLanguageTextView.setText(languageName(toLanguage = prevToLanguage));
                     adapter.updateMainView(textViewContainer);
                 }
+            });
+            return;
+        }
+
+        if (!UserConfig.getInstance(currentAccount).isPremium() && FreeTranslatorRegistry.isAvailable() && !TextUtils.isEmpty(textWithEntities.text)) {
+            // no Telegram Premium: translate through a free provider
+            final FreeTranslator freeTranslator = FreeTranslatorRegistry.get();
+            final TLRPC.TL_textWithEntities source = textWithEntities;
+            final String toLang = normalizeLanguage(lang);
+            Utilities.globalQueue.postRunnable(() -> {
+                TLRPC.TL_textWithEntities result = null;
+                try {
+                    result = freeTranslator.translate(source, toLang);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+                final TLRPC.TL_textWithEntities res = result;
+                AndroidUtilities.runOnUIThread(() -> {
+                    reqId = null;
+                    if (res != null) {
+                        firstTranslation = false;
+                        TLRPC.TL_textWithEntities text = preprocess(textWithEntities, res);
+                        CharSequence translated = SpannableStringBuilder.valueOf(text.text);
+                        MessageObject.addEntitiesToText(translated, text.entities, false, true, false, false);
+                        translated = preprocessText(translated);
+                        textView.setText(translated);
+                        adapter.updateMainView(textViewContainer);
+                    } else if (firstTranslation) {
+                        dismiss();
+                        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, LocaleController.getString(R.string.TranslationFailedAlert2));
+                    } else {
+                        BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createErrorBulletin(LocaleController.getString(R.string.TranslationFailedAlert2)).show();
+                        headerView.toLanguageTextView.setText(languageName(toLanguage = prevToLanguage));
+                        adapter.updateMainView(textViewContainer);
+                    }
+                });
             });
             return;
         }
