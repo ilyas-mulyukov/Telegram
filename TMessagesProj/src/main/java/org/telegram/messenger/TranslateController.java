@@ -26,6 +26,8 @@ import androidx.annotation.Nullable;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.InputSerializedData;
 import org.telegram.tgnet.OutputSerializedData;
+import org.telegram.messenger.translate.FreeTranslator;
+import org.telegram.messenger.translate.FreeTranslatorRegistry;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
@@ -90,8 +92,12 @@ public class TranslateController extends BaseController {
         AndroidUtilities.runOnUIThread(this::loadTranslatingDialogsCached, 150);
     }
 
+    private boolean isFreeTranslationAvailable() {
+        return !UserConfig.getInstance(currentAccount).isPremium() && FreeTranslatorRegistry.isAvailable();
+    }
+
     public boolean isFeatureAvailable() {
-        return isChatTranslateEnabled() && UserConfig.getInstance(currentAccount).isPremium();
+        return isChatTranslateEnabled() && (UserConfig.getInstance(currentAccount).isPremium() || FreeTranslatorRegistry.isAvailable());
     }
 
     public boolean isFeatureAvailable(long dialogId) {
@@ -101,6 +107,7 @@ public class TranslateController extends BaseController {
         final TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
         return (
             UserConfig.getInstance(currentAccount).isPremium() ||
+            FreeTranslatorRegistry.isAvailable() ||
             chat != null && chat.autotranslation
         );
     }
@@ -109,7 +116,7 @@ public class TranslateController extends BaseController {
     private Boolean contextTranslateEnabled;
 
     public boolean isChatTranslateEnabled() {
-        if (!getMessagesController().isTranslationsAutoEnabled()) {
+        if (!getMessagesController().isTranslationsAutoEnabled() && !FreeTranslatorRegistry.isAvailable()) {
             return false;
         }
         if (chatTranslateEnabled == null) {
@@ -119,7 +126,7 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isContextTranslateEnabled() {
-        if (!getMessagesController().isTranslationsManualEnabled()) {
+        if (!getMessagesController().isTranslationsManualEnabled() && !FreeTranslatorRegistry.isAvailable()) {
             return false;
         }
         if (contextTranslateEnabled == null) {
@@ -1141,6 +1148,44 @@ public class TranslateController extends BaseController {
                     }
                     return;
                 }*/
+
+                if (isFreeTranslationAvailable()) {
+                    // no Telegram Premium: translate through a free provider instead of Telegram
+                    final FreeTranslator freeTranslator = FreeTranslatorRegistry.get();
+                    final ArrayList<Integer> freeIds = new ArrayList<>(pendingTranslation1.messageIds);
+                    final ArrayList<TLRPC.TL_textWithEntities> freeTexts = new ArrayList<>(pendingTranslation1.messageTexts);
+                    final ArrayList<Utilities.Callback4<Boolean, Integer, TLRPC.TL_textWithEntities, String>> freeCallbacks = new ArrayList<>(pendingTranslation1.callbacks);
+                    final String freeToLanguage = pendingTranslation1.language;
+                    final String freeTarget = normalizeLanguage(pendingTranslation1.language);
+                    Utilities.globalQueue.postRunnable(() -> {
+                        final ArrayList<TLRPC.TL_textWithEntities> translated = new ArrayList<>();
+                        for (TLRPC.TL_textWithEntities src : freeTexts) {
+                            TLRPC.TL_textWithEntities out = null;
+                            try {
+                                out = freeTranslator.translate(src, freeTarget);
+                            } catch (Exception e) {
+                                FileLog.e(e);
+                            }
+                            translated.add(out);
+                        }
+                        AndroidUtilities.runOnUIThread(() -> {
+                            for (int i = 0; i < freeCallbacks.size(); ++i) {
+                                final TLRPC.TL_textWithEntities result = translated.get(i);
+                                if (result != null) {
+                                    freeCallbacks.get(i).run(isTranscription, freeIds.get(i), TranslateAlert2.preprocess(freeTexts.get(i), result), freeToLanguage);
+                                } else {
+                                    freeCallbacks.get(i).run(isTranscription, freeIds.get(i), null, freeToLanguage);
+                                }
+                            }
+                            synchronized (TranslateController.this) {
+                                for (int i = 0; i < freeIds.size(); ++i) {
+                                    loadingTranslations.remove(freeIds.get(i));
+                                }
+                            }
+                        });
+                    });
+                    return;
+                }
 
                 final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
                 if (isTranscription) {

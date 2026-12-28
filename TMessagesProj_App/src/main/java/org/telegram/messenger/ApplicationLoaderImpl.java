@@ -5,6 +5,8 @@ import android.content.Context;
 import android.view.ViewGroup;
 
 import org.telegram.messenger.regular.BuildConfig;
+import org.telegram.messenger.translate.FreeTranslatorRegistry;
+import org.telegram.messenger.translate.NekoTranslator;
 import org.telegram.ui.Components.CustomUpdateAppAlertDialog;
 import org.telegram.ui.Components.CustomUpdateLayout;
 import org.telegram.ui.IUpdateLayout;
@@ -12,6 +14,11 @@ import org.telegram.ui.IUpdateLayout;
 import java.io.File;
 
 public class ApplicationLoaderImpl extends ApplicationLoader {
+
+    static {
+        // free translation for users without Telegram Premium; Premium keeps Telegram's own
+        FreeTranslatorRegistry.set(new NekoTranslator());
+    }
 
     // This build takes its updates from the releases of the repository below rather than from
     // telegram: the ones that are not marked as a pre-release, which are the finished ones.

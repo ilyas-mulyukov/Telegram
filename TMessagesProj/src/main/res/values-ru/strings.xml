@@ -7,6 +7,9 @@
     <string name="ShowChatType">Показывать тип чата</string>
     <string name="ShowChatTypeInfo">Озвучивать тип чата (группа, канал, бот) перед именем.</string>
     <string name="ShowPinnedChats">Озвучивать закреплённые чаты</string>
+    <string name="TranslatorSettings">Переводчик</string>
+    <string name="TranslationProvider">Провайдер перевода</string>
+    <string name="TranslationProviderInfo">С Telegram Premium перевод идёт через Telegram. Без Premium сообщения переводятся через выбранный здесь бесплатный сервис.</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>
     <string name="LanguageCode">ru</string>

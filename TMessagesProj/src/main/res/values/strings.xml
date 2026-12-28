@@ -5021,6 +5021,9 @@
     <string name="ShowChatType">Show chat type</string>
     <string name="ShowChatTypeInfo">Read out whether a chat is a group, channel or bot before its name.</string>
     <string name="ShowPinnedChats">Read out pinned chats</string>
+    <string name="TranslatorSettings">Translator</string>
+    <string name="TranslationProvider">Translation provider</string>
+    <string name="TranslationProviderInfo">Telegram Premium translates through Telegram. Without Premium, messages are translated through the provider chosen here, free of charge.</string>
     <string name="AccDescrOpenMenu">Open navigation menu</string>
     <string name="AccDescrOpenMenu2">Open menu</string>
     <string name="AccDescrCloseMenu">Close menu</string>

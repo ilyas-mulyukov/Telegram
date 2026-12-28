@@ -97,3 +97,6 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
+# FingerprintManager was removed from the SDK 37 stubs; the code that uses it only runs on
+# Android 6-8 devices, where the class still exists at runtime.
+-dontwarn android.hardware.fingerprint.**
