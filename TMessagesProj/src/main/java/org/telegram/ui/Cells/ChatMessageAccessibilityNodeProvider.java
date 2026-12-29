@@ -630,6 +630,23 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (itemInfo != null) {
                 info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(itemInfo.getRowIndex(), 1, 0, 1, false));
             }
+            // comments come first for a channel post: it is the action reached for most often
+            if (cell.commentLayout != null) {
+                final int commentsCount = cell.getRepliesCount();
+                String commentsLabel = null;
+                if (cell.currentMessageObject != null && !cell.currentMessageObject.shouldDrawWithoutBackground() && !cell.currentMessageObject.isAnimatedEmoji()) {
+                    if (cell.isRepliesChat) {
+                        commentsLabel = getString("ViewInChat", R.string.ViewInChat);
+                    } else {
+                        commentsLabel = commentsCount == 0 ? getString("LeaveAComment", R.string.LeaveAComment) : formatPluralString("CommentsCount", commentsCount);
+                    }
+                } else if (!cell.isRepliesChat && commentsCount > 0) {
+                    commentsLabel = LocaleController.formatShortNumber(commentsCount, null);
+                }
+                if (commentsLabel != null) {
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_comments, commentsLabel));
+                }
+            }
             if (cell.delegate != null) {
                 cell.delegate.onInitializeAccessibilityNodeInfo(cell, info);
             }
@@ -789,10 +806,6 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
                         }
                     }
                 }
-            }
-            if (cell.commentLayout != null) {
-                info.addChild(cell, COMMENT);
-                cell.reportedVirtualViewIds.add(COMMENT);
             }
 
             // a reply is read together with the message that answers it (see the reply text and
@@ -1461,6 +1474,16 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             if (action == R.id.acc_action_share) {
                 if (cell.delegate != null) {
                     cell.delegate.didPressSideButton(cell);
+                }
+                return true;
+            }
+            if (action == R.id.acc_action_comments) {
+                if (cell.delegate != null) {
+                    if (cell.isRepliesChat) {
+                        cell.delegate.didPressSideButton(cell);
+                    } else {
+                        cell.delegate.didPressCommentButton(cell);
+                    }
                 }
                 return true;
             }
