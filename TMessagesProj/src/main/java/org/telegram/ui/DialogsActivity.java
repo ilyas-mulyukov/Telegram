@@ -7431,6 +7431,59 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             storyHint.show();
         }
         AndroidUtilities.runOnUIThread(this::createSearchViewPager, 200);
+        focusFirstChatOnOpenForAccessibility();
+    }
+
+    private boolean focusedFirstChatOnOpen;
+
+    /**
+     * A screen reader lands on the first chat when the chat list opens, rather than on the folder
+     * tabs or nothing: it is the first thing the list holds and where reading it begins.
+     */
+    private void focusFirstChatOnOpenForAccessibility() {
+        if (focusedFirstChatOnOpen || !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
+            return;
+        }
+        focusedFirstChatOnOpen = true;
+        tryFocusFirstChatOnOpen(0);
+    }
+
+    private void tryFocusFirstChatOnOpen(int attempt) {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (viewPages == null) {
+                return;
+            }
+            RecyclerListView listView = null;
+            for (ViewPage page : viewPages) {
+                if (page.listView != null && page.listView.isAttachedToWindow()) {
+                    listView = page.listView;
+                    break;
+                }
+            }
+            if (listView == null) {
+                if (attempt < 16) {
+                    tryFocusFirstChatOnOpen(attempt + 1);
+                }
+                return;
+            }
+            DialogCell target = null;
+            for (int i = 0; i < listView.getChildCount(); i++) {
+                final View child = listView.getChildAt(i);
+                if (child instanceof DialogCell && listView.getChildAdapterPosition(child) >= 0) {
+                    target = (DialogCell) child;
+                    break;
+                }
+            }
+            if (target == null) {
+                if (attempt < 16) {
+                    tryFocusFirstChatOnOpen(attempt + 1);
+                }
+                return;
+            }
+            if (!target.isAccessibilityFocused()) {
+                target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+            }
+        }, attempt == 0 ? 500 : 250);
     }
 
     private void showArchiveHelp() {
