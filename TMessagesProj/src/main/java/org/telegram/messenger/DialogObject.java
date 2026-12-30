@@ -35,6 +35,10 @@ public class DialogObject {
         return (dialogId & 0x2000000000000000L) != 0 && (dialogId & 0x8000000000000000L) == 0;
     }
 
+    public static boolean isFolderDialog(TLRPC.Dialog dialog) {
+        return dialog instanceof TLRPC.TL_dialogFolder;
+    }
+
     public static void initDialog(TLRPC.Dialog dialog) {
         if (dialog == null || dialog.id != 0) {
             return;

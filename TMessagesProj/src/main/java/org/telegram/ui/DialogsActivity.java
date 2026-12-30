@@ -7454,9 +7454,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 return;
             }
             RecyclerListView listView = null;
+            DialogsAdapter adapter = null;
             for (ViewPage page : viewPages) {
-                if (page.listView != null && page.listView.isAttachedToWindow()) {
+                if (page.listView != null && page.listView.isAttachedToWindow() && page.dialogsAdapter != null) {
                     listView = page.listView;
+                    adapter = page.dialogsAdapter;
                     break;
                 }
             }
@@ -7469,7 +7471,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             DialogCell target = null;
             for (int i = 0; i < listView.getChildCount(); i++) {
                 final View child = listView.getChildAt(i);
-                if (child instanceof DialogCell && listView.getChildAdapterPosition(child) >= 0) {
+                final int position = listView.getChildAdapterPosition(child);
+                if (!(child instanceof DialogCell) || position < 0) {
+                    continue;
+                }
+                final Object item = adapter.getItem(position);
+                // the archive row is a DialogCell too, but it is not a chat and is hidden when its
+                // entry is marked as hidden above the list, so focusing it leaves the reader at
+                // the top of the screen instead of on the first chat
+                if (item instanceof TLRPC.Dialog && !DialogObject.isFolderDialog((TLRPC.Dialog) item)) {
                     target = (DialogCell) child;
                     break;
                 }
