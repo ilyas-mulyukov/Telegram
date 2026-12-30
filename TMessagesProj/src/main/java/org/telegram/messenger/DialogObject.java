@@ -39,6 +39,18 @@ public class DialogObject {
         return dialog instanceof TLRPC.TL_dialogFolder;
     }
 
+    /**
+     * A chat that can receive accessibility focus when the list opens. Community lists use
+     * Chat/User items for peers whose dialogs are not loaded yet; the forward-to-stories row is
+     * not a chat and its item is not one of these types.
+     */
+    public static boolean isChatForAccessibilityFocus(Object item) {
+        if (item instanceof TLRPC.Dialog) {
+            return !isFolderDialog((TLRPC.Dialog) item);
+        }
+        return item instanceof TLRPC.Chat || item instanceof TLRPC.User;
+    }
+
     public static void initDialog(TLRPC.Dialog dialog) {
         if (dialog == null || dialog.id != 0) {
             return;

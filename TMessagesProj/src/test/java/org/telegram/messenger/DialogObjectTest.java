@@ -10,11 +10,22 @@ public class DialogObjectTest {
 
     @Test
     public void folderRowIsNotAChatForAccessibilityFocus() {
-        assertTrue(DialogObject.isFolderDialog(new TLRPC.TL_dialogFolder()));
+        assertFalse(DialogObject.isChatForAccessibilityFocus(new TLRPC.TL_dialogFolder()));
     }
 
     @Test
     public void ordinaryDialogIsAChatForAccessibilityFocus() {
-        assertFalse(DialogObject.isFolderDialog(new TLRPC.TL_dialog()));
+        assertTrue(DialogObject.isChatForAccessibilityFocus(new TLRPC.TL_dialog()));
+    }
+
+    @Test
+    public void communityChatAndUserRowsAreChatsForAccessibilityFocus() {
+        assertTrue(DialogObject.isChatForAccessibilityFocus(new TLRPC.TL_chat()));
+        assertTrue(DialogObject.isChatForAccessibilityFocus(new TLRPC.TL_user()));
+    }
+
+    @Test
+    public void emptyItemIsNotAChatForAccessibilityFocus() {
+        assertFalse(DialogObject.isChatForAccessibilityFocus(null));
     }
 }

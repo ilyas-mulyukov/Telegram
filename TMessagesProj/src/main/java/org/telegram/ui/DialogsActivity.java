@@ -7453,16 +7453,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (viewPages == null) {
                 return;
             }
-            RecyclerListView listView = null;
-            DialogsAdapter adapter = null;
-            for (ViewPage page : viewPages) {
-                if (page.listView != null && page.listView.isAttachedToWindow() && page.dialogsAdapter != null) {
-                    listView = page.listView;
-                    adapter = page.dialogsAdapter;
-                    break;
-                }
-            }
-            if (listView == null) {
+            final ViewPage page = viewPages[0];
+            final RecyclerListView listView = page.listView;
+            final DialogsAdapter adapter = page.dialogsAdapter;
+            if (listView == null || adapter == null || !listView.isAttachedToWindow()) {
                 if (attempt < 16) {
                     tryFocusFirstChatOnOpen(attempt + 1);
                 }
@@ -7479,7 +7473,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 // the archive row is a DialogCell too, but it is not a chat and is hidden when its
                 // entry is marked as hidden above the list, so focusing it leaves the reader at
                 // the top of the screen instead of on the first chat
-                if (item instanceof TLRPC.Dialog && !DialogObject.isFolderDialog((TLRPC.Dialog) item)) {
+                if (DialogObject.isChatForAccessibilityFocus(item)) {
                     target = (DialogCell) child;
                     break;
                 }
