@@ -1560,6 +1560,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 actionBar.setEnabled(true);
                                 filterTabsView.setEnabled(true);
                                 checkListLoad(viewPages[0]);
+                                if (!backAnimation) {
+                                    onFolderSwitchedForAccessibility();
+                                }
                             }
                         });
                         tabsAnimation.start();
@@ -7435,6 +7438,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean focusedFirstChatOnOpen;
+    private int firstChatFocusRequest;
 
     /**
      * A screen reader lands on the first chat when the chat list opens, rather than on the folder
@@ -7445,12 +7449,44 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         focusedFirstChatOnOpen = true;
-        tryFocusFirstChatOnOpen(0);
+        requestFirstChatFocus(500);
     }
 
-    private void tryFocusFirstChatOnOpen(int attempt) {
+    /**
+     * Announces the folder the gesture moved to, then moves focus to the first chat in it.
+     */
+    private void onFolderSwitchedForAccessibility() {
+        if (!AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
+            return;
+        }
+        final CharSequence title = getSelectedFolderTitleForAccessibility();
+        if (!TextUtils.isEmpty(title)) {
+            AndroidUtilities.makeAccessibilityAnnouncement(title);
+        }
+        // Let the folder name be spoken before the chat's focus event interrupts it.
+        requestFirstChatFocus(800);
+    }
+
+    private CharSequence getSelectedFolderTitleForAccessibility() {
+        if (viewPages == null || viewPages.length == 0) {
+            return null;
+        }
+        final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
+        final int selected = viewPages[0].selectedType;
+        if (selected < 0 || selected >= filters.size()) {
+            return null;
+        }
+        return DialogObject.getFilterTitle(filters.get(selected), LocaleController.getString(R.string.FilterAllChats));
+    }
+
+    private void requestFirstChatFocus(int initialDelay) {
+        final int request = ++firstChatFocusRequest;
+        tryFocusFirstChatForAccessibility(request, 0, initialDelay);
+    }
+
+    private void tryFocusFirstChatForAccessibility(int request, int attempt, int initialDelay) {
         AndroidUtilities.runOnUIThread(() -> {
-            if (viewPages == null) {
+            if (request != firstChatFocusRequest || viewPages == null || viewPages.length == 0) {
                 return;
             }
             final ViewPage page = viewPages[0];
@@ -7458,7 +7494,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final DialogsAdapter adapter = page.dialogsAdapter;
             if (listView == null || adapter == null || !listView.isAttachedToWindow()) {
                 if (attempt < 16) {
-                    tryFocusFirstChatOnOpen(attempt + 1);
+                    tryFocusFirstChatForAccessibility(request, attempt + 1, initialDelay);
                 }
                 return;
             }
@@ -7480,14 +7516,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             if (target == null) {
                 if (attempt < 16) {
-                    tryFocusFirstChatOnOpen(attempt + 1);
+                    tryFocusFirstChatForAccessibility(request, attempt + 1, initialDelay);
                 }
                 return;
             }
             if (!target.isAccessibilityFocused()) {
                 target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
             }
-        }, attempt == 0 ? 500 : 250);
+        }, attempt == 0 ? initialDelay : 250);
     }
 
     private void showArchiveHelp() {

@@ -51,6 +51,13 @@ public class DialogObject {
         return item instanceof TLRPC.Chat || item instanceof TLRPC.User;
     }
 
+    public static CharSequence getFilterTitle(MessagesController.DialogFilter filter, CharSequence defaultTitle) {
+        if (filter == null) {
+            return null;
+        }
+        return filter.isDefault() ? defaultTitle : filter.name;
+    }
+
     public static void initDialog(TLRPC.Dialog dialog) {
         if (dialog == null || dialog.id != 0) {
             return;
