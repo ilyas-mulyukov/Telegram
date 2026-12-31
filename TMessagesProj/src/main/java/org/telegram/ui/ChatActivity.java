@@ -18067,6 +18067,59 @@ public class ChatActivity extends BaseFragment implements
     private int accessibilityFocusedHighlightId = Integer.MAX_VALUE;
     private Runnable focusHighlightedMessageRunnable;
     private int pendingAccessibilityFocusId;
+    private boolean focusedCommentsHeaderForAccessibility;
+    private Runnable focusCommentsHeaderRunnable;
+
+    /**
+     * When the comments thread opens, a screen reader starts at its header: "Discussion started"
+     * with comments, or "No comments yet" without them. The list opens around the newest or the
+     * first unread comment, so this header is otherwise out of the reader's way.
+     */
+    private void focusCommentsHeaderOnOpenForAccessibility() {
+        if (focusedCommentsHeaderForAccessibility || !isComments || !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
+            return;
+        }
+        focusedCommentsHeaderForAccessibility = true;
+        if (highlightMessageId != Integer.MAX_VALUE) {
+            return;
+        }
+        tryFocusCommentsHeaderForAccessibility(0);
+    }
+
+    private void tryFocusCommentsHeaderForAccessibility(int attempt) {
+        if (focusCommentsHeaderRunnable != null) {
+            AndroidUtilities.cancelRunOnUIThread(focusCommentsHeaderRunnable);
+        }
+        focusCommentsHeaderRunnable = () -> {
+            focusCommentsHeaderRunnable = null;
+            if (!isComments || chatListView == null) {
+                return;
+            }
+            View target = null;
+            if (replyMessageHeaderObject != null) {
+                for (int i = 0; i < chatListView.getChildCount(); ++i) {
+                    final View child = chatListView.getChildAt(i);
+                    MessageObject object = null;
+                    if (child instanceof ChatActionCell) {
+                        object = ((ChatActionCell) child).getMessageObject();
+                    } else if (child instanceof ChatMessageCell) {
+                        object = ((ChatMessageCell) child).getMessageObject();
+                    }
+                    if (object == replyMessageHeaderObject) {
+                        target = child;
+                        break;
+                    }
+                }
+            }
+            if (target != null && target.isShown() && !target.isAccessibilityFocused()) {
+                target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+            }
+            if (attempt < 16 && (target == null || !target.isAccessibilityFocused())) {
+                tryFocusCommentsHeaderForAccessibility(attempt + 1);
+            }
+        };
+        AndroidUtilities.runOnUIThread(focusCommentsHeaderRunnable, attempt == 0 ? 500 : 250);
+    }
 
     // a highlight is how a message that was jumped to tells itself apart, whether it came from a
     // reply, a search result, a link or the profile: give a screen reader the same by taking it
@@ -28782,6 +28835,7 @@ public class ChatActivity extends BaseFragment implements
                 .setOnHideListener(this::checkConversionDateTimeToast)
                 .show(true);
         }
+        focusCommentsHeaderOnOpenForAccessibility();
     }
 
     private boolean shownConversionDateTimeToast;
